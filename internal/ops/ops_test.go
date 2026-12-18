@@ -47,7 +47,7 @@ func TestResolveSecrets(t *testing.T) {
 
 func TestGitHubWorkflowIsUpdateOnlyAndKeepsSecretsOut(t *testing.T) {
 	wf := GitHubWorkflow(CIOptions{Name: "web", Port: 8080, PrivateRegistry: true})
-	for _, want := range []string{"SolariumLabs/zru-deploy-action@v1.0.0", "solution_id: 0", "secrets.SOLARIUM_API_KEY",
+	for _, want := range []string{"SolariumLabs/zru-deploy-action@main", "solution_id: 0", "secrets.SOLARIUM_API_KEY",
 		`"registry_password": "${{ secrets.GHCR_PULL_TOKEN }}"`, `"name": "web"`, `"port": 8080`, "branches: [main]"} {
 		if !strings.Contains(wf, want) {
 			t.Errorf("workflow lacks %q:\n%s", want, wf)
