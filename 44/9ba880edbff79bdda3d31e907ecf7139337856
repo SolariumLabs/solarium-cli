@@ -1,0 +1,45 @@
+.github/workflows/release.yml
+  s_f166295754e701::t_2a8492a0df1335 1-58
+.goreleaser.yaml
+  s_f166295754e701::t_b7ff147b2cfff1 1-20
+README.md
+  s_f166295754e701::t_8c6f17fdec0519 8-11,16-17,31-32,60-67
+api/customer-api.yaml
+  s_f166295754e701::t_d75616f679a4f8 47,130,134-137,143-157
+cmd/solarium/main.go
+  s_f166295754e701::t_0b581403d3fcd1 13,24-32,39,118-121,131-142
+docs/claude-code.md
+  s_f166295754e701::t_7b183f38f0f589 1-51
+docs/codex.md
+  s_f166295754e701::t_32e141305923f1 3-8,14-15,18-34
+docs/other-clients.md
+  s_f166295754e701::t_8e075adb1d3216 1-21
+docs/troubleshooting.md
+  s_f166295754e701::t_5734ae21933c10 1-15
+internal/api/client.go
+  s_f166295754e701::t_d7cf783a37277d 44-55,57-64
+internal/mcp/server.go
+  s_f166295754e701::t_34b28487d7d7a8 12,56,170-174
+internal/ops/ci.go
+  s_f166295754e701::t_2cc4270cd11d0c 74
+internal/ops/ops.go
+  s_f166295754e701::t_f4bee325e58ef7 90-127
+internal/ops/ops_test.go
+  s_f166295754e701::t_d9841f79736e05 7-8,52,63-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "449ba880edbff79bdda3d31e907ecf7139337856",
+  "prompts": {},
+  "sessions": {
+    "s_f166295754e701": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_f166295754e701",
+        "model": "unknown"
+      },
+      "human_author": "Taylor Christie <taylor.christie@li.me>"
+    }
+  }
+}
