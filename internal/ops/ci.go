@@ -15,7 +15,7 @@ type CIOptions struct {
 
 // GitHubWorkflow renders a GitHub Actions workflow that builds the repository's
 // Dockerfile, pushes it to ghcr.io and redeploys it with the shared
-// zerorampup/zru-deploy-action (the one shirtdesk uses).
+// SolariumLabs/zru-deploy-action (the one shirtdesk uses).
 //
 // solution_id is 0 on purpose: the deploy API only creates an instance when it
 // is given a solution, so CI can update an existing instance but can never
@@ -71,7 +71,7 @@ jobs:
           context: .
           push: true
           tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
-      - uses: zerorampup/zru-deploy-action@main
+      - uses: SolariumLabs/zru-deploy-action@v1.0.0
         with:
           api_key: ${{ secrets.SOLARIUM_API_KEY }}
           solution_id: 0 # update-only: never creates a new (billed) instance
