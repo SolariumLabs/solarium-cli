@@ -1,0 +1,11 @@
+{
+  "name": "solarium",
+  "owner": { "name": "Solarium Labs" },
+  "plugins": [
+    {
+      "name": "solarium",
+      "source": "./",
+      "description": "Deploy applications on Solarium and set up CI, with the price confirmed first."
+    }
+  ]
+}

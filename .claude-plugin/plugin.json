@@ -1,0 +1,8 @@
+{
+  "name": "solarium",
+  "description": "Deploy applications on Solarium and set up CI from Claude Code, with the price shown and confirmed before anything is billed.",
+  "version": "0.1.0",
+  "author": { "name": "Solarium Labs" },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/SolariumLabs/solarium-cli"
+}

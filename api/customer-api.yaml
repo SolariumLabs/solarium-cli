@@ -1,0 +1,161 @@
+openapi: 3.1.0
+info:
+  title: Solarium customer API
+  version: 1.0.0
+  description: |
+    The API the `solarium` CLI and its MCP server call. Authenticate with an
+    organization API key (`Authorization: <id>$<secret>`, created in the
+    portal). The key belongs to one organization.
+
+    Pricing is transparent by construction: `POST /v1/deployments` requires the
+    `quoteToken` from `POST /v1/quotes` for the same solution and exact
+    parameters, and fails if the price changed since the quote.
+
+    This file is the contract between this repo and `solarium-cli`. Changes
+    must be backwards compatible within `/v1`; `TestCustomerAPISpecMatchesRoutes`
+    keeps it in step with the registered routes.
+servers:
+  - url: https://api.zrutechapps.solarium.sh
+security:
+  - apiKey: []
+paths:
+  /v1/whoami:
+    get:
+      operationId: whoami
+      summary: The organization the API key belongs to.
+      responses:
+        '200':
+          description: The organization.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [organization]
+                properties:
+                  organization:
+                    type: object
+                    required: [id, name, currency]
+                    properties:
+                      id: {type: integer}
+                      name: {type: string}
+                      currency: {type: string, description: 'ISO currency prices are quoted in, e.g. CAD.'}
+        '401': {$ref: '#/components/responses/Error'}
+  /v1/solutions:
+    get:
+      operationId: listSolutions
+      summary: Solutions the organization can deploy, with parameters and base price.
+      description: Only `single-container-app` and `lamp-stack-v0-aws` are offered. `basePrice` is the price before parameter-based add-ons; use a quote for the real price.
+      responses:
+        '200':
+          description: The solutions.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Solution'}
+        '401': {$ref: '#/components/responses/Error'}
+  /v1/quotes:
+    post:
+      operationId: createQuote
+      summary: Price a deployment. Show the price to the user before deploying.
+      description: If `parameters.name` is an existing instance of the organization, the quote is for that instance with the parameters merged in (a redeploy).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DeployRequest'}
+      responses:
+        '200':
+          description: The price, with a token that authorizes deploying at this price.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Quote'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/deployments:
+    post:
+      operationId: createDeployment
+      summary: Create an instance, or redeploy the instance named `parameters.name`.
+      description: Fails with 400 when `quoteToken` is missing, expired, or for other parameters, and with 409 when the price changed since the quote.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/DeployRequest'
+                - type: object
+                  required: [quoteToken]
+                  properties:
+                    quoteToken: {type: string}
+      responses:
+        '201':
+          description: The deployed instance and the confirmed price.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [instance, price]
+                properties:
+                  instance:
+                    type: object
+                    additionalProperties: true
+                    description: The instance (id, name, parameters, metadata with URLs). Secrets are not returned.
+                  price: {type: string}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: Authorization
+  responses:
+    Error:
+      description: Error. 401 has `{statusCode, message}` without `error`.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statusCode, message]
+            properties:
+              statusCode: {type: integer}
+              message: {type: string}
+              error: {type: string}
+  schemas:
+    Solution:
+      type: object
+      required: [id, name, basePrice, billingPeriod, trialLength, parameters]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        basePrice: {type: [string, 'null'], description: 'Decimal string; null when unpriced.'}
+        billingPeriod: {type: string}
+        trialLength: {type: integer}
+        parameters:
+          type: array
+          description: Parameter definitions (name, type, default, description, required...) from the solution definition. Hidden ones are omitted.
+          items: {type: object, additionalProperties: true}
+    DeployRequest:
+      type: object
+      required: [solutionId, parameters]
+      properties:
+        solutionId: {type: integer}
+        parameters:
+          type: object
+          additionalProperties: true
+          description: Solution parameters. `name` identifies the instance.
+    Quote:
+      type: object
+      required: [solutionId, solutionName, price, currency, billingPeriod, trialLength, quoteToken, expiresAt]
+      properties:
+        solutionId: {type: integer}
+        solutionName: {type: string}
+        price: {type: string, description: 'Decimal string per billing period, e.g. "12.50".'}
+        currency: {type: string}
+        billingPeriod: {type: string}
+        trialLength: {type: integer}
+        quoteToken: {type: string, description: Opaque. Valid for 15 minutes for this organization, solution and exact parameters.}
+        expiresAt: {type: string, format: date-time}
