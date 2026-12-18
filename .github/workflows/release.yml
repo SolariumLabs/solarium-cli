@@ -1,0 +1,58 @@
+# Every push to main that changes the program is tested, tagged and released:
+# a patch bump by default, `[minor]` or `[major]` in the commit message for more.
+# Docs, plugin and skill files do not release (users get those from the repo).
+name: Release
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - docs/**
+      - codex/**
+      - skills/**
+      - .claude-plugin/**
+      - .mcp.json
+      - LICENSE
+permissions:
+  contents: write
+concurrency:
+  group: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Next version
+        id: v
+        run: |
+          last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [ -z "$last" ]; then
+            tag=v0.1.0
+          else
+            IFS=. read -r maj min pat <<<"${last#v}"
+            case "$(git log -1 --format=%B)" in
+              *"[major]"*) maj=$((maj+1)); min=0; pat=0 ;;
+              *"[minor]"*) min=$((min+1)); pat=0 ;;
+              *) pat=$((pat+1)) ;;
+            esac
+            tag="v$maj.$min.$pat"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Tag
+        run: |
+          git tag "${{ steps.v.outputs.tag }}"
+          git push origin "${{ steps.v.outputs.tag }}"
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"strings"
 
 	"github.com/SolariumLabs/solarium-cli/internal/api"
@@ -20,13 +21,22 @@ import (
 
 var version = "dev"
 
+func init() {
+	if version != "dev" {
+		return
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+		version = bi.Main.Version // go install ...@vX.Y.Z
+	}
+}
+
 const usage = `solarium: deploy applications on Solarium
 
 Usage:
   solarium login --key KEY        save an API key (portal: Settings > API keys)
   solarium logout
   solarium whoami
-  solarium solutions [--json]
+  solarium solutions [SOLUTION] [--json]   list, or show one with its usage guide and parameters
   solarium quote  --solution S --param k=v ... [--secret-env k=ENVVAR] [--json]
   solarium deploy --solution S --param k=v ... [--secret-env k=ENVVAR] (--yes | --max-price P)
   solarium ci init --name N [--port 8080] [--private-registry]
@@ -105,6 +115,10 @@ func run(ctx context.Context, args []string) error {
 	case "solutions":
 		fs := flag.NewFlagSet("solutions", flag.ExitOnError)
 		asJSON := fs.Bool("json", false, "JSON output")
+		ref := ""
+		if len(rest) > 0 && !strings.HasPrefix(rest[0], "-") {
+			ref, rest = rest[0], rest[1:]
+		}
 		_ = fs.Parse(rest)
 		c, err := client()
 		if err != nil {
@@ -113,6 +127,18 @@ func run(ctx context.Context, args []string) error {
 		sols, err := c.Solutions(ctx)
 		if err != nil {
 			return err
+		}
+		if ref != "" {
+			sol, err := ops.FindSolution(ctx, c, ref)
+			if err != nil {
+				return err
+			}
+			if *asJSON {
+				printJSON(sol)
+			} else {
+				fmt.Print(ops.FormatSolution(*sol))
+			}
+			return nil
 		}
 		if *asJSON {
 			printJSON(sols)

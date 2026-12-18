@@ -4,6 +4,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/SolariumLabs/solarium-cli/internal/api"
 )
 
 func TestParseParam(t *testing.T) {
@@ -47,7 +49,7 @@ func TestResolveSecrets(t *testing.T) {
 
 func TestGitHubWorkflowIsUpdateOnlyAndKeepsSecretsOut(t *testing.T) {
 	wf := GitHubWorkflow(CIOptions{Name: "web", Port: 8080, PrivateRegistry: true})
-	for _, want := range []string{"SolariumLabs/zru-deploy-action@main", "solution_id: 0", "secrets.SOLARIUM_API_KEY",
+	for _, want := range []string{"SolariumLabs/zru-deploy-action@v1.1.0", "solution_id: 0", "secrets.SOLARIUM_API_KEY",
 		`"registry_password": "${{ secrets.GHCR_PULL_TOKEN }}"`, `"name": "web"`, `"port": 8080`, "branches: [main]"} {
 		if !strings.Contains(wf, want) {
 			t.Errorf("workflow lacks %q:\n%s", want, wf)
@@ -55,6 +57,23 @@ func TestGitHubWorkflowIsUpdateOnlyAndKeepsSecretsOut(t *testing.T) {
 	}
 	if strings.Contains(GitHubWorkflow(CIOptions{Name: "w"}), "GHCR_PULL_TOKEN") {
 		t.Error("public image workflow asks for a pull token")
+	}
+}
+
+func TestFormatSolutionShowsGuideAndFlagsSecrets(t *testing.T) {
+	price, min := "5.00", 1.0
+	out := FormatSolution(api.Solution{ID: 4, Name: "Single Container Application", Description: "Runs one image.",
+		AgentGuide: "# Guide\nUse a fixed tag.\n", BasePrice: &price, BillingPeriod: "MONTHLY",
+		Parameters: []api.Parameter{
+			{Name: "name", Type: "string", Required: true, Description: "Instance name."},
+			{Name: "port", Type: "integer", Default: float64(80), Minimum: &min},
+			{Name: "registry_password", Type: "string", Secret: true},
+		}})
+	for _, want := range []string{"## Single Container Application (id 4)", "Base price: 5.00 per monthly", "Use a fixed tag.",
+		"`name` (string, required): Instance name.", "Default: 80.", "Minimum: 1.", "`registry_password` (string) SECRET: pass it with --secret-env"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in:\n%s", want, out)
+		}
 	}
 }
 

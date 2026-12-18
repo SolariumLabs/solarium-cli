@@ -41,13 +41,27 @@ type Organization struct {
 	Currency string `json:"currency"`
 }
 
+type Parameter struct {
+	Name        string   `json:"name"`
+	Type        string   `json:"type"`
+	Required    bool     `json:"required"`
+	Secret      bool     `json:"secret"`
+	Default     any      `json:"default"`
+	Description string   `json:"description"`
+	Enum        []any    `json:"enum,omitempty"`
+	Minimum     *float64 `json:"minimum,omitempty"`
+	Pattern     string   `json:"pattern,omitempty"`
+}
+
 type Solution struct {
-	ID            int               `json:"id"`
-	Name          string            `json:"name"`
-	BasePrice     *string           `json:"basePrice"`
-	BillingPeriod string            `json:"billingPeriod"`
-	TrialLength   int               `json:"trialLength"`
-	Parameters    []json.RawMessage `json:"parameters"`
+	ID            int         `json:"id"`
+	Name          string      `json:"name"`
+	Description   string      `json:"description"`
+	AgentGuide    string      `json:"agentGuide"`
+	BasePrice     *string     `json:"basePrice"`
+	BillingPeriod string      `json:"billingPeriod"`
+	TrialLength   int         `json:"trialLength"`
+	Parameters    []Parameter `json:"parameters"`
 }
 
 type DeployRequest struct {

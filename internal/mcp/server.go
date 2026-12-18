@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 
 	"github.com/SolariumLabs/solarium-cli/internal/api"
 	"github.com/SolariumLabs/solarium-cli/internal/ops"
@@ -52,7 +53,7 @@ var (
 var tools = []map[string]any{
 	{"name": "whoami", "description": "Show the organization the API key belongs to.", "inputSchema": obj(map[string]any{}),
 		"annotations": map[string]any{"readOnlyHint": true}},
-	{"name": "list_solutions", "description": "List the solutions that can be deployed, with their parameters and base price.",
+	{"name": "list_solutions", "description": "List the solutions that can be deployed: what each is for, how to use it (read this before choosing parameters), its parameters (which are required or secret) and base price.",
 		"inputSchema": obj(map[string]any{}), "annotations": map[string]any{"readOnlyHint": true}},
 	{"name": "quote", "description": "Price a deployment. Always call this first, show the price (and currency and billing period) to the user, and get their explicit confirmation before calling deploy. Returns a quoteToken for deploy.",
 		"inputSchema": obj(map[string]any{"solution": solutionProp, "parameters": paramsProp, "secretEnv": secretProp}, "solution", "parameters"),
@@ -166,7 +167,11 @@ func (s *Server) call(ctx context.Context, name string, raw json.RawMessage) (st
 		if err != nil {
 			return "", err
 		}
-		return pretty(sols), nil
+		var b strings.Builder
+		for _, sol := range sols {
+			b.WriteString(ops.FormatSolution(sol) + "\n")
+		}
+		return b.String(), nil
 	case "quote", "deploy":
 		var a deployArgs
 		if err := json.Unmarshal(raw, &a); err != nil {

@@ -71,7 +71,7 @@ jobs:
           context: .
           push: true
           tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
-      - uses: SolariumLabs/zru-deploy-action@main
+      - uses: SolariumLabs/zru-deploy-action@v1.1.0
         with:
           api_key: ${{ secrets.SOLARIUM_API_KEY }}
           solution_id: 0 # update-only: never creates a new (billed) instance

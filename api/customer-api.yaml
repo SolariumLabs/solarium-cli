@@ -44,7 +44,7 @@ paths:
     get:
       operationId: listSolutions
       summary: Solutions the organization can deploy, with parameters and base price.
-      description: Only `single-container-app` and `lamp-stack-v0-aws` are offered. `basePrice` is the price before parameter-based add-ons; use a quote for the real price.
+      description: Only a fixed set is offered (single container app, LAMP stack, Kimai, Akaunting, custom development stack). `basePrice` is the price before parameter-based add-ons; use a quote for the real price.
       responses:
         '200':
           description: The solutions.
@@ -127,17 +127,34 @@ components:
   schemas:
     Solution:
       type: object
-      required: [id, name, basePrice, billingPeriod, trialLength, parameters]
+      required: [id, name, description, agentGuide, basePrice, billingPeriod, trialLength, parameters]
       properties:
         id: {type: integer}
         name: {type: string}
+        description: {type: string, description: One-line summary.}
+        agentGuide:
+          type: string
+          description: Markdown for an AI agent or developer. What the solution is for, how to use it (image requirements, ports, domains, what the outputs are, limits). Read it before choosing parameters. Empty when the solution has none.
         basePrice: {type: [string, 'null'], description: 'Decimal string; null when unpriced.'}
         billingPeriod: {type: string}
         trialLength: {type: integer}
         parameters:
           type: array
-          description: Parameter definitions (name, type, default, description, required...) from the solution definition. Hidden ones are omitted.
-          items: {type: object, additionalProperties: true}
+          description: Visible parameters in order, `name` first.
+          items: {$ref: '#/components/schemas/Parameter'}
+    Parameter:
+      type: object
+      required: [name, type, required, secret, default, description]
+      properties:
+        name: {type: string}
+        type: {type: string, description: 'JSON schema type: string, integer, boolean or object.'}
+        required: {type: boolean}
+        secret: {type: boolean, description: 'True for passwords and tokens. Clients must not echo them or accept them in plain arguments.'}
+        default: {description: Default value; empty string when none.}
+        description: {type: string}
+        enum: {type: array, items: {}}
+        minimum: {type: number}
+        pattern: {type: string, description: Regular expression the value must match.}
     DeployRequest:
       type: object
       required: [solutionId, parameters]

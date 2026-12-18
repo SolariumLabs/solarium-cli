@@ -87,3 +87,41 @@ func FormatQuote(q *api.Quote) string {
 	}
 	return s
 }
+
+// FormatSolution renders a solution as markdown: what it is, the guide the
+// platform ships with it, and its parameters. It is what an agent reads before
+// choosing parameters.
+func FormatSolution(s api.Solution) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "## %s (id %d)\n", s.Name, s.ID)
+	if s.Description != "" {
+		b.WriteString(s.Description + "\n")
+	}
+	if s.BasePrice != nil {
+		fmt.Fprintf(&b, "\nBase price: %s per %s (before the add-ons your parameters cause: use quote for the real price).\n", *s.BasePrice, strings.ToLower(s.BillingPeriod))
+	}
+	if s.AgentGuide != "" {
+		b.WriteString("\n" + strings.TrimSpace(s.AgentGuide) + "\n")
+	}
+	b.WriteString("\n### Parameters\n")
+	for _, p := range s.Parameters {
+		fmt.Fprintf(&b, "- `%s` (%s%s)", p.Name, p.Type, map[bool]string{true: ", required", false: ""}[p.Required])
+		if p.Description != "" {
+			b.WriteString(": " + p.Description)
+		}
+		if d, ok := p.Default.(string); (ok && d != "") || (!ok && p.Default != nil) {
+			fmt.Fprintf(&b, " Default: %v.", p.Default)
+		}
+		if len(p.Enum) > 0 {
+			fmt.Fprintf(&b, " One of: %v.", p.Enum)
+		}
+		if p.Minimum != nil {
+			fmt.Fprintf(&b, " Minimum: %v.", *p.Minimum)
+		}
+		if p.Secret {
+			b.WriteString(" SECRET: pass it with --secret-env / secretEnv, never inline.")
+		}
+		b.WriteString("\n")
+	}
+	return b.String()
+}

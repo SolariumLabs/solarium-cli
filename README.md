@@ -5,9 +5,15 @@ Prices are shown before anything is billed, and the server refuses to deploy wit
 
 ## Install
 
+Download the archive for your system from the
+[latest release](https://github.com/SolariumLabs/solarium-cli/releases/latest) (Linux, macOS, Windows; amd64 and
+arm64), check it against `checksums.txt`, and put `solarium` on your `PATH`. Or, with Go:
+
 ```sh
 go install github.com/SolariumLabs/solarium-cli/cmd/solarium@latest
 ```
+
+Every change to the program is released automatically, so `latest` is current. `solarium version` prints the version.
 
 ## Log in
 
@@ -22,7 +28,8 @@ solarium whoami
 ## Deploy
 
 ```sh
-solarium solutions
+solarium solutions                      # list
+solarium solutions "single container"   # usage guide and parameters of one
 solarium quote  --solution "single container" --param name=web --param docker_image=ghcr.io/me/web:1 --param port=8080
 solarium deploy --solution "single container" --param name=web --param docker_image=ghcr.io/me/web:1 --param port=8080
 ```
@@ -50,12 +57,14 @@ repository secret `SOLARIUM_API_KEY` (and `GHCR_PULL_TOKEN` with `read:packages`
 ## Agents
 
 `solarium mcp` is an MCP server (stdio) with the tools `whoami`, `list_solutions`, `quote`, `deploy`, `ci_workflow`.
-The `deploy` tool needs the `quoteToken` from `quote`, and its description tells the agent to get the user's
-confirmation first.
+`list_solutions` returns, for each solution, what it is for and how to use it, plus its typed parameters (which are
+required or secret). `deploy` needs the `quoteToken` from `quote`, and its description tells the agent to get your
+confirmation of the price first. Secrets are passed by environment-variable name, never as values.
 
-- **Claude Code:** `/plugin marketplace add SolariumLabs/solarium-cli`, then `/plugin install solarium@solarium`
-  (adds the MCP server and the `solarium-deploy` skill). The `solarium` binary must be on your PATH.
-- **Codex:** see [codex/README.md](codex/README.md).
+- [Claude Code](docs/claude-code.md): the plugin (MCP server and skill), or just the MCP server.
+- [Codex](docs/codex.md)
+- [Any other MCP client](docs/other-clients.md)
+- [Troubleshooting](docs/troubleshooting.md)
 
 ## API contract
 
