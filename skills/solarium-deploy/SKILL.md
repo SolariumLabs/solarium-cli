@@ -12,6 +12,7 @@ Use the `solarium` MCP tools (or the `solarium` CLI if the tools are unavailable
 - **Never deploy before the user has seen and confirmed the price.** Call `quote`, show the price with its currency and billing period, ask, and only then call `deploy` with the same arguments plus the `quoteToken`. Deploying starts billing.
 - If `deploy` fails with "price changed" or "quote expired", quote again and ask again.
 - **Never put a secret in `parameters`.** Pass secrets as `secretEnv` (`{"registry_password": "GHCR_PULL_TOKEN"}`): the value is read from that environment variable. Ask the user to export it; do not ask them to paste it into the chat.
+- **Never delete an instance unless the user explicitly asked.** Call `list_instances`, repeat the exact name back to the user, and only after they confirm it call `delete_instance` with `name` and `confirm` both set to that name. Deleting is permanent and removes the instance's data. Never delete to retry a failed deploy or to tidy up.
 - Do not guess parameters: read them from `list_solutions`.
 
 ## Flow

@@ -41,6 +41,16 @@ keep their type (`port=8080` is a number; `n='"123"'` is a string).
 Secrets (for example a registry password) never go on the command line: `--secret-env registry_password=GHCR_PULL_TOKEN`
 reads the value from that environment variable.
 
+## Manage and delete
+
+```sh
+solarium instances                      # name, solution, status, URL
+solarium delete web                     # asks you to type the name; --confirm web when not in a terminal
+```
+
+Deleting is permanent and removes the instance's data (for a LAMP stack: files and database). You can only delete
+instances of the organization your API key belongs to.
+
 ## CI
 
 Deploy once with `solarium deploy` (it shows the price and asks), then:
@@ -56,7 +66,7 @@ repository secret `SOLARIUM_API_KEY` (and `GHCR_PULL_TOKEN` with `read:packages`
 
 ## Agents
 
-`solarium mcp` is an MCP server (stdio) with the tools `whoami`, `list_solutions`, `quote`, `deploy`, `ci_workflow`.
+`solarium mcp` is an MCP server (stdio) with the tools `whoami`, `list_solutions`, `quote`, `deploy`, `list_instances`, `delete_instance`, `ci_workflow`.
 `list_solutions` returns, for each solution, what it is for and how to use it, plus its typed parameters (which are
 required or secret). `deploy` needs the `quoteToken` from `quote`, and its description tells the agent to get your
 confirmation of the price first. Secrets are passed by environment-variable name, never as values.

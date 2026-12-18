@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 )
@@ -127,6 +128,32 @@ func (c *Client) do(ctx context.Context, method, path string, in, out any) error
 		return nil
 	}
 	return json.Unmarshal(data, out)
+}
+
+type Instance struct {
+	ID           int            `json:"id"`
+	Name         string         `json:"name"`
+	SolutionID   int            `json:"solutionId"`
+	SolutionName string         `json:"solutionName"`
+	Status       string         `json:"status"`
+	Output       map[string]any `json:"output"`
+}
+
+func (c *Client) Instances(ctx context.Context) ([]Instance, error) {
+	var out []Instance
+	err := c.do(ctx, http.MethodGet, "/v1/instances", nil, &out)
+	return out, err
+}
+
+// DeleteInstance deletes an instance permanently. The server refuses unless
+// confirm equals name.
+func (c *Client) DeleteInstance(ctx context.Context, name, confirm string) (*Instance, error) {
+	var out struct {
+		Instance Instance `json:"instance"`
+	}
+	path := "/v1/instances/" + url.PathEscape(name) + "?confirm=" + url.QueryEscape(confirm)
+	err := c.do(ctx, http.MethodDelete, path, nil, &out)
+	return &out.Instance, err
 }
 
 func (c *Client) Whoami(ctx context.Context) (*Organization, error) {

@@ -62,6 +62,12 @@ var tools = []map[string]any{
 		"inputSchema": obj(map[string]any{"solution": solutionProp, "parameters": paramsProp, "secretEnv": secretProp,
 			"quoteToken": map[string]any{"type": "string"}}, "solution", "parameters", "quoteToken"),
 		"annotations": map[string]any{"destructiveHint": true, "readOnlyHint": false}},
+	{"name": "list_instances", "description": "List the organization's deployed instances with their status and URLs. Use it to find the exact name before redeploying or deleting.",
+		"inputSchema": obj(map[string]any{}), "annotations": map[string]any{"readOnlyHint": true}},
+	{"name": "delete_instance", "description": "PERMANENTLY delete an instance and its data (for a LAMP stack: files and database). Only call when the user explicitly asked to delete this instance and has confirmed its name. Never delete to retry a failed deploy or to clean up on your own initiative. Set confirm to the instance name.",
+		"inputSchema": obj(map[string]any{"name": map[string]any{"type": "string", "description": "Instance name from list_instances."},
+			"confirm": map[string]any{"type": "string", "description": "Must equal name; use the name the user typed or confirmed."}}, "name", "confirm"),
+		"annotations": map[string]any{"destructiveHint": true, "readOnlyHint": false}},
 	{"name": "ci_workflow", "description": "Generate a GitHub Actions workflow that builds the repo's Dockerfile, pushes it to ghcr.io and redeploys an EXISTING Solarium instance on each push (it can never create or bill a new one). Deploy the instance first with quote and deploy. Write the returned text to .github/workflows/solarium-deploy.yml. Container apps only.",
 		"inputSchema": obj(map[string]any{"name": map[string]any{"type": "string", "description": "Instance name."},
 			"port": map[string]any{"type": "integer"}, "privateRegistry": map[string]any{"type": "boolean", "description": "The image is private."}}, "name"),
@@ -193,6 +199,28 @@ func (s *Server) call(ctx context.Context, name string, raw json.RawMessage) (st
 			return "", err
 		}
 		return "Deployed at " + d.Price + "\n\n" + pretty(d.Instance), nil
+	case "list_instances":
+		items, err := s.Client.Instances(ctx)
+		if err != nil {
+			return "", err
+		}
+		return pretty(items), nil
+	case "delete_instance":
+		var a struct {
+			Name    string `json:"name"`
+			Confirm string `json:"confirm"`
+		}
+		if err := json.Unmarshal(raw, &a); err != nil {
+			return "", err
+		}
+		if a.Name == "" || a.Confirm != a.Name {
+			return "", fmt.Errorf("confirm must equal name: ask the user to confirm the instance name before deleting")
+		}
+		i, err := s.Client.DeleteInstance(ctx, a.Name, a.Confirm)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("Deleting %s (%s)", i.Name, i.Status), nil
 	case "ci_workflow":
 		var a struct {
 			Name            string `json:"name"`

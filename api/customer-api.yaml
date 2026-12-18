@@ -106,6 +106,40 @@ paths:
         '400': {$ref: '#/components/responses/Error'}
         '401': {$ref: '#/components/responses/Error'}
         '409': {$ref: '#/components/responses/Error'}
+  /v1/instances:
+    get:
+      operationId: listInstances
+      summary: The organization's instances with their status and outputs (URLs).
+      responses:
+        '200':
+          description: The instances.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Instance'}
+        '401': {$ref: '#/components/responses/Error'}
+  /v1/instances/{name}:
+    delete:
+      operationId: deleteInstance
+      summary: Delete an instance. Permanent, including its data.
+      description: The `confirm` query parameter must equal the instance name, otherwise the request is refused with 400 and nothing is deleted. Deletion continues in the background and the response has status `Destroying`.
+      parameters:
+        - {name: name, in: path, required: true, schema: {type: string}}
+        - {name: confirm, in: query, required: true, schema: {type: string}, description: Must equal the instance name.}
+      responses:
+        '200':
+          description: Deletion started.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [instance]
+                properties:
+                  instance: {$ref: '#/components/schemas/Instance'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
 components:
   securitySchemes:
     apiKey:
@@ -155,6 +189,16 @@ components:
         enum: {type: array, items: {}}
         minimum: {type: number}
         pattern: {type: string, description: Regular expression the value must match.}
+    Instance:
+      type: object
+      required: [id, name, solutionId, solutionName, status, output]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        solutionId: {type: integer}
+        solutionName: {type: string}
+        status: {type: string, description: 'For example Deployed, Failed or Destroying.'}
+        output: {type: object, additionalProperties: true, description: 'Public outputs such as APP_URL or ZRU_APP_URL.'}
     DeployRequest:
       type: object
       required: [solutionId, parameters]

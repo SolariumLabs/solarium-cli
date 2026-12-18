@@ -70,7 +70,7 @@ func TestQuoteThenDeployWithSecretFromEnv(t *testing.T) {
 	if len(res) != 4 { // the notification gets no answer
 		t.Fatalf("got %d answers", len(res))
 	}
-	if tools := res[1]["result"].(map[string]any)["tools"].([]any); len(tools) != 5 {
+	if tools := res[1]["result"].(map[string]any)["tools"].([]any); len(tools) != 7 {
 		t.Errorf("tools = %d", len(tools))
 	}
 	if text, isErr := resultText(t, res[2]); isErr || !strings.Contains(text, "7.50 CAD per monthly") {
@@ -90,6 +90,29 @@ func TestMissingSecretEnvIsAToolError(t *testing.T) {
 	res := call(t, s, `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"quote","arguments":{"solution":"4","parameters":{},"secretEnv":{"pw":"NOT_SET_ANYWHERE"}}}}`)
 	if text, isErr := resultText(t, res[0]); !isErr || !strings.Contains(text, "NOT_SET_ANYWHERE") {
 		t.Errorf("got %v %s", isErr, text)
+	}
+}
+
+func TestDeleteInstanceNeedsMatchingConfirmAndSendsIt(t *testing.T) {
+	var calls []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls = append(calls, r.Method+" "+r.URL.Path+" confirm="+r.URL.Query().Get("confirm"))
+		_, _ = w.Write([]byte(`{"instance":{"id":1,"name":"web","status":"Destroying"}}`))
+	}))
+	t.Cleanup(srv.Close)
+	s := &Server{Client: api.New(srv.URL, "1$k")}
+
+	res := call(t, s,
+		`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"delete_instance","arguments":{"name":"web","confirm":"other"}}}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"delete_instance","arguments":{"name":"web","confirm":"web"}}}`)
+	if text, isErr := resultText(t, res[0]); !isErr || !strings.Contains(text, "confirm must equal name") {
+		t.Errorf("mismatch: %v %s", isErr, text)
+	}
+	if text, isErr := resultText(t, res[1]); isErr || !strings.Contains(text, "Deleting web (Destroying)") {
+		t.Errorf("delete: %v %s", isErr, text)
+	}
+	if len(calls) != 1 || calls[0] != "DELETE /v1/instances/web confirm=web" {
+		t.Errorf("only the confirmed delete may reach the API: %v", calls)
 	}
 }
 

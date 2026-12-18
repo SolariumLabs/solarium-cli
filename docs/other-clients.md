@@ -17,5 +17,5 @@ It reads the API key from `solarium login` or from `SOLARIUM_API_KEY` in the env
 Prefer your client's way of passing environment variables from your shell over writing the key into a file you might
 commit.
 
-Tools: `whoami`, `list_solutions`, `quote`, `deploy`, `ci_workflow`. If the client has no skill system, give the agent
+Tools: `whoami`, `list_solutions`, `quote`, `deploy`, `list_instances`, `delete_instance`, `ci_workflow`. If the client has no skill system, give the agent
 the rules in [`codex/AGENTS.snippet.md`](../codex/AGENTS.snippet.md) (quote, confirm the price, never inline secrets).

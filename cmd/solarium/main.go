@@ -39,8 +39,10 @@ Usage:
   solarium solutions [SOLUTION] [--json]   list, or show one with its usage guide and parameters
   solarium quote  --solution S --param k=v ... [--secret-env k=ENVVAR] [--json]
   solarium deploy --solution S --param k=v ... [--secret-env k=ENVVAR] (--yes | --max-price P)
+  solarium instances [--json]     your deployed instances, their status and URLs
+  solarium delete NAME [--confirm NAME]   delete an instance permanently, with its data
   solarium ci init --name N [--port 8080] [--private-registry]
-  solarium mcp                    run the MCP server (stdio) for Claude Code, Codex and other agents
+  solarium mcp                   run the MCP server (stdio) for Claude Code, Codex and other agents
   solarium version
 
 SOLARIUM_API_KEY and SOLARIUM_API_URL override the saved login.
@@ -153,6 +155,34 @@ func run(ctx context.Context, args []string) error {
 		}
 	case "quote", "deploy":
 		return quoteOrDeploy(ctx, cmd, rest)
+	case "instances":
+		fs := flag.NewFlagSet("instances", flag.ExitOnError)
+		asJSON := fs.Bool("json", false, "JSON output")
+		_ = fs.Parse(rest)
+		c, err := client()
+		if err != nil {
+			return err
+		}
+		items, err := c.Instances(ctx)
+		if err != nil {
+			return err
+		}
+		if *asJSON {
+			printJSON(items)
+			return nil
+		}
+		for _, i := range items {
+			fmt.Printf("%s  %s  %s", i.Name, i.SolutionName, i.Status)
+			for _, k := range []string{"APP_URL", "APPLICATION_URL", "ZRU_APP_URL", "FRONTEND_URL"} {
+				if u, _ := i.Output[k].(string); u != "" {
+					fmt.Printf("  %s", u)
+					break
+				}
+			}
+			fmt.Println()
+		}
+	case "delete":
+		return deleteInstance(ctx, rest)
 	case "ci":
 		return ciInit(ctx, rest)
 	case "mcp":
@@ -262,6 +292,39 @@ func quoteOrDeploy(ctx context.Context, cmd string, args []string) error {
 		fmt.Printf("Deployed at %s\n", d.Price)
 		printJSON(d.Instance)
 	}
+	return nil
+}
+
+// deleteInstance deletes permanently. In a terminal you type the name to
+// confirm; without one, --confirm NAME must repeat it (the server checks too).
+func deleteInstance(ctx context.Context, args []string) error {
+	name := ""
+	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+		name, args = args[0], args[1:]
+	}
+	fs := flag.NewFlagSet("delete", flag.ExitOnError)
+	confirm := fs.String("confirm", "", "repeat the instance name to confirm")
+	_ = fs.Parse(args)
+	if name == "" {
+		return errors.New("usage: solarium delete NAME [--confirm NAME]")
+	}
+	c, err := client()
+	if err != nil {
+		return err
+	}
+	if *confirm == "" {
+		if !isTerminal() {
+			return errors.New("not a terminal: pass --confirm " + name)
+		}
+		fmt.Fprintf(os.Stderr, "This permanently deletes %q and its data. Type the name to confirm: ", name)
+		line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+		*confirm = strings.TrimSpace(line)
+	}
+	i, err := c.DeleteInstance(ctx, name, *confirm)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("Deleting %s (%s)\n", i.Name, i.Status)
 	return nil
 }
 
