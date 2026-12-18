@@ -1,0 +1,57 @@
+.claude-plugin/marketplace.json
+  s_2ae84a788d296b::t_e6e09ee9c660a0 1-11
+.claude-plugin/plugin.json
+  s_2ae84a788d296b::t_e99348cdf6464f 1-8
+.github/workflows/ci.yml
+  s_2ae84a788d296b::t_589399999f1ce0 1-18
+.gitignore
+  s_2ae84a788d296b::t_2be8c0e3b30110 1-2
+.mcp.json
+  s_2ae84a788d296b::t_8fad4aba27540b 1-8
+LICENSE
+  s_2ae84a788d296b::t_3c9629abd62801 1-202
+README.md
+  s_2ae84a788d296b::t_d7c3e14c9a3cdc 1-69
+api/customer-api.yaml
+  s_2ae84a788d296b::t_fd44c4446c04d8 1-161
+cmd/solarium/main.go
+  s_2ae84a788d296b::t_e3d083b8db735f 1-280
+codex/AGENTS.snippet.md
+  s_2ae84a788d296b::t_223df8f22f10de 1-6
+codex/README.md
+  s_2ae84a788d296b::t_67af993ec3e098 1-14
+go.mod
+  s_2ae84a788d296b::t_24c62432329c84 1-3
+internal/api/client.go
+  s_2ae84a788d296b::t_7165eec88a8a4a 1-143
+internal/config/config.go
+  s_2ae84a788d296b::t_812343892f1d1b 1-64
+internal/mcp/server.go
+  s_2ae84a788d296b::t_ab8ed2a67eaace 1-212
+internal/mcp/server_test.go
+  s_2ae84a788d296b::t_b61111ae247c88 1-102
+internal/ops/ci.go
+  s_2ae84a788d296b::t_517c00c3d68f52 1-71
+internal/ops/ops.go
+  s_2ae84a788d296b::t_79ded1c2d4a186 1-89
+internal/ops/ops_test.go
+  s_2ae84a788d296b::t_a98e7cc1c78e29 1-72
+skills/solarium-deploy/SKILL.md
+  s_2ae84a788d296b::t_0958e14470ce7b 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e14cdb3e6d32a16d8810252162f9b185b457ff77",
+  "prompts": {},
+  "sessions": {
+    "s_2ae84a788d296b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "21d4d48a-912a-4339-b0d4-7e8c6bfdde89",
+        "model": "unknown"
+      },
+      "human_author": "Taylor Christie <taylor.christie@li.me>"
+    }
+  }
+}
