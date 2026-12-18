@@ -36,13 +36,16 @@ reads the value from that environment variable.
 
 ## CI
 
+Deploy once with `solarium deploy` (it shows the price and asks), then:
+
 ```sh
-solarium ci init --name web --port 8080 --max-price 12.50 [--private-registry]
+solarium ci init --name web --port 8080 [--private-registry]
 ```
 
-writes `.github/workflows/solarium-deploy.yml`: build the Dockerfile, push to ghcr.io, redeploy. The run fails if the
-price rises above `--max-price`. Add the repository secret `SOLARIUM_API_KEY` (and `GHCR_PULL_TOKEN` with
-`read:packages` for a private image).
+writes `.github/workflows/solarium-deploy.yml`: build the Dockerfile, push to ghcr.io, and redeploy with
+[`zerorampup/zru-deploy-action`](https://github.com/zerorampup/zru-deploy-action). The workflow uses
+`solution_id: 0`, so it can only update an existing instance: CI can never create (and bill) a new one. Add the
+repository secret `SOLARIUM_API_KEY` (and `GHCR_PULL_TOKEN` with `read:packages` for a private image).
 
 ## Agents
 

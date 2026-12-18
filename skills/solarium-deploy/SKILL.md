@@ -21,6 +21,6 @@ Use the `solarium` MCP tools (or the `solarium` CLI if the tools are unavailable
 3. For a container app, the image must already be pushed (`docker_image`, `port`). For a private image set `use_registry_credentials=true`, `registry_server`, `registry_username` and the password via `secretEnv`.
 4. `quote`, show the price, get confirmation.
 5. `deploy`. Report the URLs from the returned instance.
-6. Offer CI: after the user accepted a price, call `ci_workflow` with that price as `maxPrice` and write the result to `.github/workflows/solarium-deploy.yml`. The workflow fails instead of deploying if the price rises above that maximum. Tell the user to add the repository secret `SOLARIUM_API_KEY` (and `GHCR_PULL_TOKEN`, a token with `read:packages`, for a private image).
+6. Offer CI once the instance exists: call `ci_workflow` (name, port, privateRegistry) and write the result to `.github/workflows/solarium-deploy.yml`. The workflow redeploys that existing instance on each push and cannot create a new one. Tell the user to add the repository secret `SOLARIUM_API_KEY` (and `GHCR_PULL_TOKEN`, a token with `read:packages`, for a private image).
 
 Redeploying uses the same `name`: quote and deploy with it and the instance is updated.

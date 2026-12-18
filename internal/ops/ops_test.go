@@ -45,15 +45,15 @@ func TestResolveSecrets(t *testing.T) {
 	}
 }
 
-func TestGitHubWorkflowCapsPriceAndKeepsSecretsOut(t *testing.T) {
-	wf := GitHubWorkflow(CIOptions{Solution: "single container", Name: "web", Port: 8080, PrivateRegistry: true, MaxPrice: "12.50"})
-	for _, want := range []string{"--max-price 12.50", "secrets.SOLARIUM_API_KEY", "--secret-env registry_password=GHCR_PULL_TOKEN",
-		"--param name=web", "--param port=8080", "branches: [main]"} {
+func TestGitHubWorkflowIsUpdateOnlyAndKeepsSecretsOut(t *testing.T) {
+	wf := GitHubWorkflow(CIOptions{Name: "web", Port: 8080, PrivateRegistry: true})
+	for _, want := range []string{"zerorampup/zru-deploy-action@main", "solution_id: 0", "secrets.SOLARIUM_API_KEY",
+		`"registry_password": "${{ secrets.GHCR_PULL_TOKEN }}"`, `"name": "web"`, `"port": 8080`, "branches: [main]"} {
 		if !strings.Contains(wf, want) {
 			t.Errorf("workflow lacks %q:\n%s", want, wf)
 		}
 	}
-	if strings.Contains(GitHubWorkflow(CIOptions{Solution: "s", Name: "w", MaxPrice: "1"}), "GHCR_PULL_TOKEN") {
+	if strings.Contains(GitHubWorkflow(CIOptions{Name: "w"}), "GHCR_PULL_TOKEN") {
 		t.Error("public image workflow asks for a pull token")
 	}
 }

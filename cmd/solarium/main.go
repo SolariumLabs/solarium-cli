@@ -29,7 +29,7 @@ Usage:
   solarium solutions [--json]
   solarium quote  --solution S --param k=v ... [--secret-env k=ENVVAR] [--json]
   solarium deploy --solution S --param k=v ... [--secret-env k=ENVVAR] (--yes | --max-price P)
-  solarium ci init --name N --max-price P [--port 8080] [--private-registry]
+  solarium ci init --name N [--port 8080] [--private-registry]
   solarium mcp                    run the MCP server (stdio) for Claude Code, Codex and other agents
   solarium version
 
@@ -241,21 +241,19 @@ func quoteOrDeploy(ctx context.Context, cmd string, args []string) error {
 
 func ciInit(ctx context.Context, args []string) error {
 	if len(args) == 0 || args[0] != "init" {
-		return errors.New("usage: solarium ci init --name N --max-price P")
+		return errors.New("usage: solarium ci init --name N")
 	}
 	fs := flag.NewFlagSet("ci init", flag.ExitOnError)
 	name := fs.String("name", "", "instance name")
-	maxPrice := fs.String("max-price", "", "the price you accepted, e.g. 12.50 (see `solarium quote`)")
 	port := fs.Int("port", 0, "container port")
 	private := fs.Bool("private-registry", false, "the ghcr.io image is private")
 	branch := fs.String("branch", "main", "branch that deploys")
 	out := fs.String("out", ".github/workflows/solarium-deploy.yml", "output file")
 	_ = fs.Parse(args[1:])
-	if *name == "" || *maxPrice == "" {
-		return errors.New("--name and --max-price are required")
+	if *name == "" {
+		return errors.New("--name is required (the instance you already deployed)")
 	}
-	wf := ops.GitHubWorkflow(ops.CIOptions{Solution: "single container", Name: *name, Port: *port,
-		PrivateRegistry: *private, MaxPrice: *maxPrice, Branch: *branch})
+	wf := ops.GitHubWorkflow(ops.CIOptions{Name: *name, Port: *port, PrivateRegistry: *private, Branch: *branch})
 	if err := os.MkdirAll(dirOf(*out), 0o755); err != nil {
 		return err
 	}

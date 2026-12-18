@@ -61,10 +61,9 @@ var tools = []map[string]any{
 		"inputSchema": obj(map[string]any{"solution": solutionProp, "parameters": paramsProp, "secretEnv": secretProp,
 			"quoteToken": map[string]any{"type": "string"}}, "solution", "parameters", "quoteToken"),
 		"annotations": map[string]any{"destructiveHint": true, "readOnlyHint": false}},
-	{"name": "ci_workflow", "description": "Generate a GitHub Actions workflow that builds the repo's Dockerfile, pushes it to ghcr.io and redeploys on Solarium with a price cap. Write the returned text to .github/workflows/solarium-deploy.yml. Only the single container app solution is supported.",
+	{"name": "ci_workflow", "description": "Generate a GitHub Actions workflow that builds the repo's Dockerfile, pushes it to ghcr.io and redeploys an EXISTING Solarium instance on each push (it can never create or bill a new one). Deploy the instance first with quote and deploy. Write the returned text to .github/workflows/solarium-deploy.yml. Container apps only.",
 		"inputSchema": obj(map[string]any{"name": map[string]any{"type": "string", "description": "Instance name."},
-			"port": map[string]any{"type": "integer"}, "privateRegistry": map[string]any{"type": "boolean", "description": "The image is private."},
-			"maxPrice": map[string]any{"type": "string", "description": "Price from a quote the user confirmed, e.g. \"12.50\"."}}, "name", "maxPrice"),
+			"port": map[string]any{"type": "integer"}, "privateRegistry": map[string]any{"type": "boolean", "description": "The image is private."}}, "name"),
 		"annotations": map[string]any{"readOnlyHint": true}},
 }
 
@@ -194,16 +193,14 @@ func (s *Server) call(ctx context.Context, name string, raw json.RawMessage) (st
 			Name            string `json:"name"`
 			Port            int    `json:"port"`
 			PrivateRegistry bool   `json:"privateRegistry"`
-			MaxPrice        string `json:"maxPrice"`
 		}
 		if err := json.Unmarshal(raw, &a); err != nil {
 			return "", err
 		}
-		if a.Name == "" || a.MaxPrice == "" {
-			return "", fmt.Errorf("name and maxPrice are required")
+		if a.Name == "" {
+			return "", fmt.Errorf("name is required")
 		}
-		return ops.GitHubWorkflow(ops.CIOptions{Solution: "single container", Name: a.Name, Port: a.Port,
-			PrivateRegistry: a.PrivateRegistry, MaxPrice: a.MaxPrice}), nil
+		return ops.GitHubWorkflow(ops.CIOptions{Name: a.Name, Port: a.Port, PrivateRegistry: a.PrivateRegistry}), nil
 	}
 	return "", fmt.Errorf("unknown tool %q", name)
 }
