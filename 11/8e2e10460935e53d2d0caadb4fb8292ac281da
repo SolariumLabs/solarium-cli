@@ -1,0 +1,21 @@
+internal/ops/ci.go
+  s_ca34f44e1cfc09::t_203006da4e07e7 74
+internal/ops/ops_test.go
+  s_ca34f44e1cfc09::t_e841bc46de46b9 50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "118e2e10460935e53d2d0caadb4fb8292ac281da",
+  "prompts": {},
+  "sessions": {
+    "s_ca34f44e1cfc09": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_ca34f44e1cfc09",
+        "model": "unknown"
+      },
+      "human_author": "Taylor Christie <taylor.christie@li.me>"
+    }
+  }
+}
