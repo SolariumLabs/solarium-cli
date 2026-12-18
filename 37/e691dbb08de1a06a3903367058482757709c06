@@ -1,0 +1,31 @@
+README.md
+  s_1f40f54ca7b998::t_65c2dc8e2444d9 39-40,42,45-48
+cmd/solarium/main.go
+  s_1f40f54ca7b998::t_422e6af1d6d059 32,244,253-254,256
+codex/AGENTS.snippet.md
+  s_1f40f54ca7b998::t_9e4cb55dea26f0 6
+internal/mcp/server.go
+  s_1f40f54ca7b998::t_f26b44119b3386 64,66,200-201,203
+internal/ops/ci.go
+  s_1f40f54ca7b998::t_1a255946f5fd0a 10,12,17-23,28-31,33,36-40,44-51,74,76-82
+internal/ops/ops_test.go
+  s_1f40f54ca7b998::t_b157bc36fb0228 48-51,56
+skills/solarium-deploy/SKILL.md
+  s_1f40f54ca7b998::t_f670464866ca76 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "37e691dbb08de1a06a3903367058482757709c06",
+  "prompts": {},
+  "sessions": {
+    "s_1f40f54ca7b998": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_1f40f54ca7b998",
+        "model": "unknown"
+      },
+      "human_author": "Taylor Christie <taylor.christie@li.me>"
+    }
+  }
+}
