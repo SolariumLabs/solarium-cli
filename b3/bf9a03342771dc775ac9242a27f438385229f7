@@ -1,0 +1,23 @@
+README.md
+  s_4e17f04187b918::t_1359a459bf83b6 46
+internal/ops/ci.go
+  s_4e17f04187b918::t_408bf2b4fb8040 18,74
+internal/ops/ops_test.go
+  s_4e17f04187b918::t_8a60e45082211f 50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b3bf9a03342771dc775ac9242a27f438385229f7",
+  "prompts": {},
+  "sessions": {
+    "s_4e17f04187b918": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_4e17f04187b918",
+        "model": "unknown"
+      },
+      "human_author": "Taylor Christie <taylor.christie@li.me>"
+    }
+  }
+}
